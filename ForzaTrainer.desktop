@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Forza Trainer
+Comment=Standalone F6 trainer for Solo free roam
+Exec=/usr/bin/python3 "/home/alpaar/Games/fh6-multiplayer/tools/run_trainer.py"
+Path=/home/alpaar/Games/Forza Horizon 6
+Terminal=false
+Icon=applications-games
+Categories=Game;
+StartupWMClass=ForzaTrainer.exe

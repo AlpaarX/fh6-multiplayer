@@ -1,0 +1,58 @@
+diff --git a/programs/winedbg/gdbproxy.c b/programs/winedbg/gdbproxy.c
+index e937c4e..b42b332 100644
+--- a/programs/winedbg/gdbproxy.c
++++ b/programs/winedbg/gdbproxy.c
+@@ -123,7 +123,9 @@ static void gdbctx_delete_xpoint(struct gdb_context *gdbctx, struct dbg_thread *
+     struct dbg_process *process = gdbctx->process;
+     struct backend_cpu *cpu = process->be_cpu;
+ 
+-    if (!cpu->remove_Xpoint(process->handle, process->process_io, ctx, x->type, x->addr, x->value, x->size))
++    /* Orphaned hardware entries have no thread context to update. */
++    if ((ctx || x->type == be_xpoint_break) &&
++        !cpu->remove_Xpoint(process->handle, process->process_io, ctx, x->type, x->addr, x->value, x->size))
+         ERR("%04lx:%04lx: Couldn't remove breakpoint at:%p/%x type:%d\n", process->pid, thread ? thread->tid : ~0, x->addr, x->size, x->type);
+ 
+     list_remove(&x->entry);
+@@ -731,10 +733,17 @@ static void    wait_for_debuggee(struct gdb_context* gdbctx)
+ 
+ static void detach_debuggee(struct gdb_context* gdbctx, BOOL kill)
+ {
++    DWORD reply = DBG_CONTINUE;
++
++    if (gdbctx->de.dwDebugEventCode == EXCEPTION_DEBUG_EVENT &&
++        gdbctx->de.u.Exception.ExceptionRecord.ExceptionCode != EXCEPTION_BREAKPOINT &&
++        gdbctx->de.u.Exception.ExceptionRecord.ExceptionCode != EXCEPTION_SINGLE_STEP)
++        reply = DBG_EXCEPTION_NOT_HANDLED;
++
+     handle_step_or_continue(gdbctx, -1, FALSE, -1);
+ 
+     if (gdbctx->de.dwDebugEventCode)
+-        ContinueDebugEvent(gdbctx->de.dwProcessId, gdbctx->de.dwThreadId, DBG_CONTINUE);
++        ContinueDebugEvent(gdbctx->de.dwProcessId, gdbctx->de.dwThreadId, reply);
+ 
+     if (!kill)
+         DebugActiveProcessStop(gdbctx->process->pid);
+@@ -2458,7 +2467,7 @@ static BOOL gdb_startup(struct gdb_context* gdbctx, unsigned flags, unsigned por
+     setsockopt(sock, SOL_SOCKET, SO_REUSEADDR, (char*)&reuseaddr, sizeof(reuseaddr));
+ 
+     s_addrs.sin_family = AF_INET;
+-    s_addrs.sin_addr.S_un.S_addr = INADDR_ANY;
++    s_addrs.sin_addr.S_un.S_addr = htonl(INADDR_LOOPBACK);
+     s_addrs.sin_port = htons(port);
+     if (bind(sock, (struct sockaddr *)&s_addrs, sizeof(s_addrs)) == -1)
+         goto cleanup;
+@@ -2616,7 +2625,14 @@ int gdb_main(int argc, char* argv[])
+     }
+     if (dbg_active_attach(argc, argv) == start_ok ||
+         dbg_active_launch(argc, argv) == start_ok)
++    {
++        if (!DebugSetProcessKillOnExit(FALSE))
++        {
++            DebugActiveProcessStop(dbg_curr_pid);
++            return -1;
++        }
+         return gdb_remote(gdb_flags, port);
++    }
+ 
+     return -1;
+ }

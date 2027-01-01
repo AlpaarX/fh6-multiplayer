@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Forza Multiplayer
+Comment=Host or join a private Forza LAN session
+Exec=/usr/bin/python3 "/home/alpaar/Games/fh6-multiplayer/run_launcher.py" --local-build
+Path=/home/alpaar/Games/Forza Horizon 6
+Terminal=false
+Icon=network-workgroup
+Categories=Game;
+StartupWMClass=ForzaMultiplayer.exe

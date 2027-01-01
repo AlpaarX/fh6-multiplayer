@@ -1,0 +1,14 @@
+diff --git a/programs/winedbg/gdbproxy.c b/programs/winedbg/gdbproxy.c
+--- a/programs/winedbg/gdbproxy.c
++++ b/programs/winedbg/gdbproxy.c
+@@ -123,7 +123,9 @@ static void gdbctx_delete_xpoint(struct gdb_context *gdbctx, struct dbg_thread *threa
+     struct dbg_process *process = gdbctx->process;
+     struct backend_cpu *cpu = process->be_cpu;
+ 
+-    if (!cpu->remove_Xpoint(process->handle, process->process_io, ctx, x->type, x->addr, x->value, x->size))
++    /* Orphaned hardware entries have no thread context to update. */
++    if ((ctx || x->type == be_xpoint_break) &&
++        !cpu->remove_Xpoint(process->handle, process->process_io, ctx, x->type, x->addr, x->value, x->size))
+         ERR("%04lx:%04lx: Couldn't remove breakpoint at:%p/%x type:%d\n", process->pid, thread ? thread->tid : ~0, x->addr, x->size, x->type);
+ 
+     list_remove(&x->entry);

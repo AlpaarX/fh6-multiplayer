@@ -1,0 +1,7 @@
+{
+  "source": "diagnostics/world-sync/skid-probe-capture.json",
+  "bytes": 1568,
+  "sha256": "c57440c443dbde41d303de9efd7045f71be695f9256163dfe83d3fa3ffdcefe6",
+  "layout": "8 float atlas values, four earlier and four later (80-byte trail record + two 56-byte vertices)",
+  "purpose": "captured native segment ancestry and seed reconstruction"
+}

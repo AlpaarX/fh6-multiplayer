@@ -1,0 +1,7 @@
+{
+  "source": "diagnostics/world-sync/snapshot.json",
+  "rva": "0x2a47050",
+  "bytes": 172,
+  "sha256": "1ff95fce51d93e2a8605ac7897f8018bc532e80c20cbb240354e1dd1e4ce1c9d",
+  "purpose": "isolated registration ownership fixture; never attaches to game"
+}

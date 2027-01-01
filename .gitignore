@@ -1,0 +1,67 @@
+# Build output, diagnostics, and raw research captures. Curated tests/fixtures stay source.
+__pycache__/
+*.py[cod]
+/build/
+/diagnostics/
+/recordings/
+*.log
+*.dmp
+*.cache
+.venv/
+
+# Per-installation state, profiles, room secrets, and publisher identity.
+/launcher-state/
+/launcher-state-fixture/
+/launcher-state-account-preview/
+/server.ini
+/server/server.ini
+/server/data/
+/data/
+/lan-room.json
+/launcher-update-host.json
+*.pem
+*.key
+*.pfx
+*.p12
+.env
+.env.*
+!*.example
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.sqlite3-*
+*.db
+*.db-*
+fh6-server-profile.ini
+launcher.ini
+
+# Downloaded/generated executables and distributable archives.
+*.exe
+*.dll
+*.obj
+*.o
+*.zip
+*.7z
+*.tar
+*.tar.gz
+*.AppImage
+*.deb
+
+# Provisioned authenticated server/client configuration (examples stay source).
+server-auth.ini
+/players.json
+/server/players.json
+/server-keys.env
+/server/server-keys.env
+
+# Detached local server controller state and owner-selected secret files.
+local-server/
+local-server.request
+local-server.response
+.local-server-request.*
+*.secrets.json
+*.private.json
+*.private.ini
+
+local-server.processing
+local-server.request.tmp-*

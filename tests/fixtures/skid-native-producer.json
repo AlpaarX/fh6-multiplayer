@@ -1,0 +1,7 @@
+{
+  "source": "diagnostics/world-sync/snapshot.json",
+  "rva": "0x2a56040",
+  "bytes": 181,
+  "sha256": "cbe18c659024403bb3691adabc614200e4d8fe8677e034ea2c641013b6016b71",
+  "purpose": "isolated native queued-copy ABI fixture; never attaches to game"
+}

@@ -1,0 +1,9 @@
+# Official base digest + fixed official repository snapshot + verified inventory.
+FROM archlinux@sha256:767de6eaa40dcfeda5263a48737ea03a782caabdf3a403b6e6a203c7fd333681 AS toolchain
+RUN printf 'Server = https://archive.archlinux.org/repos/2026/11/03/$repo/os/$arch\n' > /etc/pacman.d/mirrorlist && pacman -Syyuu --noconfirm --needed clang lld llvm wine python openssl git
+WORKDIR /workspace
+COPY release/toolchain.lock.json release/verify_toolchain.py release/
+RUN python -m release.verify_toolchain
+FROM toolchain AS checks
+COPY . .
+CMD ["python", "-m", "release.check", "native"]

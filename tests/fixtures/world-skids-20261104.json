@@ -1,0 +1,7 @@
+{
+  "source": "diagnostics/world-sync/after-manual-effects.json",
+  "bytes": 800,
+  "sha256": "1a227c0ed4866c54f0e509b2dd272e5bf1a186d0f35ecef5d5d661ed7dc54ddb",
+  "layout": "8 float atlas values, then four (80-byte wheel record + two 56-byte vertices)",
+  "purpose": "read-only capture after user-confirmed short skid; no pointers"
+}

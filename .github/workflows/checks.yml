@@ -1,0 +1,44 @@
+name: offline checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  clean-offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Build pinned clean environment
+        run: docker build -f release/Containerfile -t fh6-clean-check .
+      - name: Source, native, and matched-artifact checks
+        run: |
+          docker run --name fh6-offline fh6-clean-check sh -ec '
+            python -m release.check source --receipt build/check-source.json
+            python -m release.check native --receipt build/check-native.json
+            python -m release.server_release --version 0.1.0-ci
+            python -m release.client_release --version 0.1.0-ci
+            python -m release.gate --client build/client-releases/fh6-client-0.1.0-ci.zip --server build/server-releases/fh6-server-0.1.0-ci.zip --source-receipt build/check-source.json --native-receipt build/check-native.json --output build/review-gate.json
+          '
+      - name: Collect reviewed unsigned artifacts and receipts
+        if: always()
+        run: |
+          mkdir -p artifacts
+          docker cp fh6-offline:/workspace/build/check-source.json artifacts/ || true
+          docker cp fh6-offline:/workspace/build/check-native.json artifacts/ || true
+          docker cp fh6-offline:/workspace/build/review-gate.json artifacts/ || true
+          docker cp fh6-offline:/workspace/build/server-releases artifacts/ || true
+          docker cp fh6-offline:/workspace/build/client-releases artifacts/ || true
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: offline-review-artifacts
+          path: artifacts/
+      - name: Remove isolated check container
+        if: always()
+        run: docker rm -f fh6-offline || true
