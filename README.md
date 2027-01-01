@@ -1,39 +1,93 @@
-# Private multiplayer
+# FH6 Multiplayer
 
-Start with [launcher instructions](docs/launcher.md) for the two-player LAN client, or [standalone server setup](server/README.md) to host without a game or launcher. The dedicated server supports private legacy sessions and provisioned authenticated sessions with server-assigned slots, automatic renewal, and server-owned world control. The launcher can manage a separate local server and resolve ASCII hostnames. Native authenticated gameplay and public Internet hosting still need live acceptance; runtime profile switching remains unfinished.
+Private two-player multiplayer for Forza Horizon 6, with a launcher, an in-game client and a standalone server.
 
-Server owners can generate a new private authenticated configuration with `python3 -m server.setup NEW_DIRECTORY`; see [the setup guide](docs/server-setup.md). This creates files without starting a server.
+> **Experimental preview.** Unofficial fan project, not affiliated with or endorsed by Microsoft, Xbox Game Studios or Playground Games. No game files are included. It modifies a running game, so expect crashes and keep your saves backed up.
 
-See the [support and acceptance matrix](docs/support-matrix.md) for what the current preview implements and what still needs live verification.
+## Features
 
-## Where to look
+- **See each other drive:** remote car with smoothed movement, engine audio and tire marks
+- **Social:** in-game chat, name tags, player list with pings, minimap and full-map markers
+- **Launcher:** host or join, check server status, start the game straight into free roam
+- **Standalone server:** Python standard library only, runs on Linux or Windows without the game
+- **Authenticated sessions:** per-player keys, server-assigned slots, revocation and automatic renewal
 
-- **Current work:** [TASKS.md](TASKS.md) tracks the launcher and standalone-server roadmap; [PICKUP.md](PICKUP.md) is the latest development handoff.
-- **WIP = work in progress:** [WORK_IN_PROGRESS.md](WORK_IN_PROGRESS.md) contains accumulated implementation notes, including older and superseded states.
-- **Usage and technical documentation:** [docs/README.md](docs/README.md) indexes feature guides and historical research.
-- **Source and tests:** [src/](src/README.md) contains the native multiplayer core, organized by subsystem; [tests/](tests/README.md) contains regression tests and fixtures; [tools/](tools/README.md) contains developer scripts. [The source map](docs/source-map.md) explains which files are core, optional, or earlier investigations.
+## Status
 
-## Directory layout
+Features differ in how far they have been tested in the real game. The [support matrix](docs/support-matrix.md) has the details.
 
-| Location | Contents |
+| Area | State |
 | --- | --- |
-| `server/` | Standalone Python server, validated configuration example, and source-only packaging |
-| `src/`, `tests/`, `tools/` | Native core, regression fixtures, and developer/investigation scripts |
-| `release/` | Credential-free review artifacts, check receipts, pinned toolchain, and release review gate |
-| `docs/` | Feature guides, architecture notes, and historical investigation |
-| `build/` | Generated executables, DLLs, packages, and signed update releases |
-| `recordings/`, `diagnostics/` | Captures, fixture output, logs, and research evidence |
-| `launcher-state/`, `launcher-state-fixture/` | Runtime settings/logs and isolated launcher fixture state |
-| `patches/`, `vendor/` | Debugger patches and third-party source |
+| Players | Two |
+| Client platform | Developed on Linux with Proton; Windows builds need more live testing |
+| Server | Tested on Linux; actual Windows runtime not yet verified |
+| Authenticated two-PC gameplay | Full acceptance run still pending |
+| Public Internet hosting | Not ready; use a LAN or a trusted private network |
+| Server-side profiles and economy | Experimental |
+| Shared traffic, destruction, races | Not implemented |
 
-The directory grew through native-game research, networking, launcher updates, and presentation work. Generated evidence accounts for most files. Preserve it when investigating regressions; generated output and runtime state can also be referenced by existing tools.
+Native features are tied to one specific game build. A game update can break them.
 
-## Development checks
+## Quick start: server
 
-From the game installation directory:
+Requires Python 3.10 or newer. No packages to install.
 
 ```sh
-make -C . test
+git clone https://github.com/AlpaarX/fh6-multiplayer.git
+cd fh6-multiplayer
+
+# Creates config and two player credentials in a new private directory
+python3 -m server.setup ~/fh6-server
 ```
 
-Some tests compile native fixtures or use the installed Proton toolchain. See individual feature guides for native and live-game checks. Historical telemetry and movement instructions are preserved in [the original investigation log](docs/investigation-history.md).
+By default the server only accepts connections from the same machine. For another PC, add `--bind 0.0.0.0 --address <your LAN IP>`.
+
+Then follow the [server setup guide](docs/server-setup.md) to start it and hand out player credentials.
+
+## Client
+
+There are no published downloads yet, so the client has to be built from source:
+
+```sh
+make launcher
+```
+
+This cross-compiles Windows binaries on Linux. The pinned build environment is defined in [release/Containerfile](release/Containerfile).
+
+The development scripts expect the game in a sibling folder:
+
+```text
+parent/
+├── fh6-multiplayer/        # this repository
+└── Forza Horizon 6/game/   # your own game installation
+```
+
+See the [launcher guide](docs/launcher.md) for connecting and playing.
+
+## Repository layout
+
+| Path | Contents |
+| --- | --- |
+| [`src/`](src/README.md) | Native client, launcher and game integration (C) |
+| [`server/`](server/README.md) | Standalone server (Python) |
+| [`tools/`](tools/README.md) | Build, release and investigation scripts |
+| [`tests/`](tests/README.md) | Regression tests and native fixtures |
+| [`docs/`](docs/README.md) | Guides, architecture notes and research history |
+| `release/` | Packaging and release checks |
+| `vendor/`, `patches/` | Third-party source and debugger patches |
+
+## Development
+
+```sh
+make test
+```
+
+Some tests compile native fixtures and need the cross-compiler or an installed Proton.
+
+- [Source map](docs/source-map.md): which code is core, optional or an earlier experiment
+- [Task list](TASKS.md) and [latest handoff](PICKUP.md): current work
+- [Trainer](docs/trainer.md): a separate single-player tool kept in the same repository
+
+## License
+
+No license has been chosen for this project yet. The bundled [MinHook](vendor/minhook/LICENSE.txt) library keeps its own license.
